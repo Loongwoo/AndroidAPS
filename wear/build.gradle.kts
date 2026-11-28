@@ -1,5 +1,7 @@
 import java.text.SimpleDateFormat
 import java.util.Date
+import java.io.FileInputStream
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.ksp)
@@ -36,6 +38,20 @@ fun generateDate(): String {
     return stringBuilder.toString()
 }
 
+val keyProps = Properties()
+keyProps.load(FileInputStream(rootProject.file("keystore/keystore.properties")))
+
+fun getStoreFile(): String =
+    keyProps.getProperty("storeFile").orEmpty().ifEmpty { System.getenv("storeFile") ?: "" }
+
+fun getStorePassword(): String =
+    keyProps.getProperty("storePassword").orEmpty().ifEmpty { System.getenv("storePassword") ?: "" }
+
+fun getKeyAlias(): String =
+    keyProps.getProperty("keyAlias").orEmpty().ifEmpty { System.getenv("keyAlias") ?: "" }
+
+fun getKeyPassword(): String =
+    keyProps.getProperty("keyPassword").orEmpty().ifEmpty { System.getenv("keyPassword") ?: "" }
 
 android {
     namespace = "app.aaps.wear"
@@ -47,8 +63,20 @@ android {
         buildConfigField("String", "BUILDVERSION", "\"${generateGitBuild()}-${generateDate()}\"")
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file(getStoreFile())
+            storePassword = getStorePassword()
+            keyAlias = getKeyAlias()
+            keyPassword = getKeyPassword()
+        }
+    }
+
     android {
         buildTypes {
+            release {
+                signingConfig = signingConfigs.findByName("release")
+            }
             debug {
                 enableUnitTestCoverage = true
                 // Disable androidTest coverage, since it performs offline coverage
