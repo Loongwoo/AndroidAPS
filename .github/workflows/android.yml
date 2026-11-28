@@ -41,23 +41,6 @@ jobs:
           ./gradlew :wear:tasks --all | grep -i assembleFull || true
           echo "--- wear build outputs ---"
           ls -R wear/build/outputs 2>/dev/null || echo "wear/build/outputs 不存在"
-    - name: Sign wear apk
-      env:
-          storeFile: ${{ secrets.STORE_FILE }}
-          storePassword: ${{ secrets.STORE_PASSWORD }}
-          keyAlias: ${{ secrets.KEY_ALIAS }}
-          keyPassword: ${{ secrets.KEY_PASSWORD }}
-      run: |
-          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)
-          UNSIGNED=wear/build/outputs/apk/full/release/wear-full-release-unsigned.apk
-          "$ANDROID_HOME/build-tools/$BT/apksigner" sign \
-            --ks "env:storeFile" \
-            --ks-pass env:storePassword \
-            --ks-key-alias "$keyAlias" \
-            --key-pass env:keyPassword \
-            --out wear/build/outputs/apk/full/release/wear-full-release-signed.apk \
-            "$UNSIGNED"
-          rm "$UNSIGNED"
     - name: Archive production artifacts
       uses: actions/upload-artifact@v4
       with:
