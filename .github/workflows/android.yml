@@ -40,6 +40,12 @@ jobs:
       with:
         name: aaps
         path: app/build/outputs/apk/full/release
+    - name: Debug wear outputs
+        if: always()
+        run: |
+          ./gradlew :wear:tasks --all | grep -i assembleFull || true
+          echo "--- wear build outputs ---"
+          ls -R wear/build/outputs 2>/dev/null || echo "wear/build/outputs 不存在"
     - name: Archive wear artifacts
       uses: actions/upload-artifact@v4
       with:
